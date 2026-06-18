@@ -835,7 +835,11 @@ func (opts *ToolOptions) setOptionsFromURI(cs *connstring.ConnString) error {
 			conflictingPorts := true
 			for _, host := range cs.Hosts {
 				hostPort := strings.Split(host, ":")
-				opts.Host += hostPort[0] + ","
+				if opts.Port != "" {
+					opts.Host += hostPort[0] + ","
+				} else {
+					opts.Host += host + ","
+				}
 
 				// a port might not be specified, e.g. `mongostat --discover`
 				if len(hostPort) == 2 {
@@ -844,7 +848,6 @@ func (opts *ToolOptions) setOptionsFromURI(cs *connstring.ConnString) error {
 							conflictingPorts = false
 						}
 					} else {
-						opts.Port = hostPort[1]
 						conflictingPorts = false
 					}
 				} else {
